@@ -1,234 +1,309 @@
 <!doctype html>
+<!-- Portfolio 3D world, v2: same scene as forward-pass.html, with nothing on the page that explains it. -->
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#171917">
-  <title>AADITYA — AI/ML Engineer</title>
-  <link rel="icon" href="./favicon.ico?v=13" sizes="16x16 32x32 48x48">
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=13" sizes="any">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;650;700&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=12">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aaditya Aaryan — AI/ML Engineer</title>
+<meta name="description" content="Aaditya Aaryan, AI/ML Engineer and Backend Developer. Production AI systems: LLMs, RAG, multi-agent workflows and scalable backends.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="./favicon.ico?v=13" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=13" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Shared layout for the portfolio 3D scroll worlds. Each page sets --bg, --ink, --dim, --accent. */
+:root{--pad:max(5vw,20px);--bg:#171917;--ink:#EDEAE0;--dim:#A3A89F;--accent:#8feaf0;--accent-ink:#0B1414}
+*{box-sizing:border-box;margin:0}
+html,body{overflow-x:clip}
+body{font:17px/1.5 "DM Sans",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.nav{position:fixed;z-index:10;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:20px var(--pad)}
+.nav b{font-size:19px;letter-spacing:-.02em}
+.nav span{display:flex;gap:18px;align-items:center;font-size:14px;color:var(--dim)}
+.btn{display:inline-flex;padding:14px 22px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;transition:transform .2s cubic-bezier(.16,1,.3,1)}
+.btn:hover{transform:translateY(-2px)}
+.nav .btn{padding:10px 18px;font-size:14px}
+.world{position:relative}
+.world__stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.world canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.chap{position:absolute;left:var(--pad);bottom:12vh;max-width:600px;opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .8s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.chap.on{opacity:1;transform:none;pointer-events:auto}
+.chap small{font-size:14px;color:var(--accent);font-weight:500}
+.chap h1,.chap h2{margin-top:10px;font-size:clamp(44px,6vw,96px);line-height:.95;letter-spacing:-.035em;font-weight:800}
+.chap p{margin-top:16px;color:var(--dim);max-width:42ch}
+.chap .btn{margin-top:24px}
+.chap::before{content:"";position:absolute;inset:-60px -80px -60px -40vw;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--bg) 88%,transparent),transparent);pointer-events:none}
+.bar{position:absolute;left:var(--pad);right:var(--pad);bottom:5vh;height:2px;background:rgba(255,255,255,.1)}
+.bar i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.hint{position:absolute;right:var(--pad);bottom:calc(5vh + 14px);font-size:13px;color:var(--dim)}
+@media(max-width:800px){.chap{right:var(--pad);bottom:14vh}.nav span a:not(.btn){display:none}}
+@media(prefers-reduced-motion:reduce){.chap{transition:none}.btn{transition:none}}
+.chap small{font-family:"DM Mono",monospace;letter-spacing:.02em}
+.chap h1 em,.chap h2 em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+.chap ul{list-style:none;padding:0;margin-top:14px;display:grid;gap:6px;color:var(--dim);font-size:15px}
+.chap ul a{color:var(--ink);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.links a{padding:10px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);text-decoration:none;font-size:14px}
+
+:root{--bg:#000;--ink:#F5F5F5;--dim:#8C8C8C;--accent:#eebe45;--accent-ink:#000}
+.world{height:660vh}
+.nav b{letter-spacing:.04em}
+.bar{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.chap{max-width:580px}
+.chap.list h2{font-size:clamp(36px,4.2vw,64px)}
+.chap ul{font-size:15px;gap:9px;color:var(--dim)}
+.chap li{transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.chap li:hover{transform:translateX(4px)}
+.chap li b{font:500 13px "DM Mono",monospace;color:var(--accent);margin-right:6px}
+.chap ul a{font-weight:700}
+.links a{background:color-mix(in srgb,var(--bg) 70%,#fff)}
+.hint{font-family:"DM Mono",monospace}
+.chap,.bar{z-index:2}
+/* the scene fades into the paper behind the text column */
+.world__stick::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0,color-mix(in srgb,var(--bg) 82%,transparent) 30%,transparent 50%)}
+@media(max-width:800px){.world__stick::after{background:linear-gradient(0deg,var(--bg) 0,color-mix(in srgb,var(--bg) 85%,transparent) 38%,transparent 60%)}}
+.mark{position:absolute;right:var(--pad);bottom:calc(5vh + 12px);z-index:2;font:11px "DM Mono",monospace;color:var(--ink);opacity:.28}
+/* paper grain */
+.world__stick::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .47 0 0 0 0 .4 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(prefers-reduced-motion:reduce){.chap li{transition:none}}
+</style>
+<style>.chap h1,.chap h2,.nav b{font-family:"Fraunces",serif}.chap h1,.chap h2{font-weight:600;letter-spacing:-.035em}.chap h1 em,.chap h2 em{font-family:"Fraunces",serif;font-weight:300;white-space:nowrap}</style>
+<noscript><style>.world{height:auto!important}.world__stick{position:static;height:auto;padding:96px var(--pad)}.world canvas,.bar,.mark{display:none}.chap{position:static;opacity:1;transform:none;margin-bottom:64px;pointer-events:auto}</style></noscript>
 </head>
 <body>
-  <a class="skip-link" href="#projects">Skip to projects</a>
-  <div class="page-progress" aria-hidden="true"><span></span></div>
-  <header class="header">
-    <a href="#home" class="logo">AAD<span>ITYA</span></a>
-    <nav aria-label="Main navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav>
-    <details class="mobile-menu"><summary>Menu <span>+</span></summary><nav aria-label="Mobile navigation"><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#contact">Contact</a></nav></details>
-    <div class="nav-status">Available for work</div>
-  </header>
-  <aside class="network-story" id="token-choreography" aria-hidden="true">
-    <div class="engine-stage">
-      <div class="network-heading" aria-hidden="true"><span class="network-kicker">Transformer network</span><div class="network-readout"><span class="network-count">01</span><span class="network-title">Token stream</span></div></div>
-      <div class="scene-viewport"><canvas id="engine-canvas" aria-hidden="true"></canvas><div class="engine-fallback" aria-hidden="true"></div></div>
-      <div class="network-footer"><ol class="network-steps" aria-hidden="true"><li></li><li></li><li></li><li></li></ol></div>
-    </div>
-  </aside>
-  <main class="site-main">
-        <section class="hero" id="home" data-section>
-            <div class="hero-photo">
-                <img src="my_image.png" alt="Aaditya Aaryan">
-            </div>
-            <div class="hero-content">
-                <div class="hero-eyebrow">AI / ML Engineer</div>
-                <h1>AADITYA<em>AARYAN</em></h1>
-                <p class="hero-sub">AI/ML Engineer & Backend Developer</p>
-                <p class="hero-desc">
-                    Building production AI systems — LLMs, RAG, multi-agent workflows,
-                    and scalable backends.
-                </p>
-                <div class="cta-row">
-                    <a href="#projects" class="btn btn-primary">View Projects</a>
-                    <a href="#contact" class="btn btn-ghost">Get In Touch</a>
-                </div>
-            </div>
-        <div class="hero-art" aria-hidden="true"><canvas id="hero-canvas"></canvas><div class="art-fallback"></div></div>
-        </section>
+<nav class="nav"><b>AADITYA</b><span><a href="#projects" data-go=".45">Work</a><a class="btn" href="#contact" data-go=".92">Get in touch</a></span></nav>
+<main class="world" id="world">
+  <div class="world__stick">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="chap" data-at="0"><small>AI / ML Engineer</small><h1>Aaditya <em>Aaryan</em></h1><p>AI/ML Engineer &amp; Backend Developer. Building production AI systems — LLMs, RAG, multi-agent workflows, and scalable backends.</p><a class="btn" href="#projects" data-go=".45">View projects</a></div>
+    <div class="chap" data-at=".2"><small>About</small><h2>Systems that <em>hold up.</em></h2><p>I build intelligent systems across NLP, computer vision and distributed backends — right now RAG systems, real-time speech pipelines and face recognition. Open-source contributor and MLOps enthusiast.</p></div>
+    <div class="chap list" id="projects" data-at=".4"><small>Work · 01–04</small><h2>Things I've <em>built.</em></h2><ul>
+      <li data-col="0"><b>01</b><a href="https://github.com/Aadik1ng/Intel-Doc" target="_blank" rel="noopener">Intel-Doc</a> — agentic GraphRAG: LangGraph loops, hybrid vector + graph retrieval on Memgraph.</li>
+      <li data-col="1"><b>02</b><a href="https://github.com/Aadik1ng/Clinical-intake-agent" target="_blank" rel="noopener">Clinical Intake Agent</a> — text and real-time voice intake with LiveKit and Whisper.</li>
+      <li data-col="2"><b>03</b><a href="https://github.com/Aadik1ng/GraphRAG" target="_blank" rel="noopener">GraphRAG (Lease AI)</a> — lease analysis on FalkorDB + ChromaDB with page-level citations.</li>
+      <li data-col="3"><b>04</b><a href="https://github.com/Aadik1ng/VoiceRAG" target="_blank" rel="noopener">VoiceRAG</a> — spoken questions over documents with streaming retrieval.</li>
+    </ul></div>
+    <div class="chap list" data-at=".6"><small>Work · 05–08</small><h2>More from the <em>lab.</em></h2><ul>
+      <li data-col="4"><b>05</b><a href="https://github.com/Aadik1ng/Mortgage_Advisor_ADK" target="_blank" rel="noopener">Ramy — Mortgage Advisor</a> — Google ADK agent, deterministic EMI/DBR tools, no made-up numbers.</li>
+      <li data-col="5"><b>06</b><a href="https://github.com/Aadik1ng/Financial_Deep_Research" target="_blank" rel="noopener">Financial Deep Research</a> — autonomous multi-step market research and reporting.</li>
+      <li data-col="6"><b>07</b><a href="https://github.com/Aadik1ng/Remote-Photoplethysmography" target="_blank" rel="noopener">Remote Photoplethysmography</a> — heart rate from facial video.</li>
+      <li data-col="7"><b>08</b><a href="https://github.com/Aadik1ng/Context-Aware-Retrieval-Engine" target="_blank" rel="noopener">Context-Aware Retrieval Engine</a> — hybrid search, query rewriting, relevance scoring.</li>
+    </ul></div>
+    <div class="chap" id="contact" data-at=".76"><small>Contact</small><h2>Let's build <em>something.</em></h2><p>Open to AI/ML and backend roles, and to collaborations on your next AI project.</p>
+      <div class="links"><a href="https://www.linkedin.com/in/aaditya-a-b95254214" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/aadik1ng" target="_blank" rel="noopener">GitHub</a><a href="https://www.leetcode.com/aadik1ng" target="_blank" rel="noopener">LeetCode</a><a href="mailto:aadityaaryan639@gmail.com">aadityaaryan639@gmail.com</a></div></div>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <div class="mark" aria-hidden="true">d=6 · h=3</div>
+  </div>
+</main>
+<script type="importmap">{ "imports": { "three": "./assets/vendor/three-0.180.0/three.module.min.js", "three/addons/": "./assets/vendor/three-0.180.0/addons/" } }</script>
+<script type="module">
+import { THREE, world, play, rig, span, ease, clamp01, wide, textTexture, sprite } from './world.js?v=1';
 
-        <section class="section" id="about" data-section><div class="about-sticky">
-            <div class="section-head reveal-head">
-                <span class="section-num">02</span>
-                <div>
-                    <h2 class="section-title">About Me</h2>
-                    <p class="section-sub">Passionate about intelligent solutions that make a difference</p>
-                    <div class="section-bar"><div class="section-bar__fill"></div></div>
-                </div>
-            </div>
-            <div class="about-grid">
-                <div class="about-text">
-                    <p>
-                        I'm an <span class="highlight">AI/ML Engineer</span> with a deep passion for building intelligent systems.
-                        My expertise spans Natural Language Processing, Computer Vision, and distributed backend systems.
-                    </p>
-                    <p>
-                        Currently focused on developing <span class="highlight">RAG systems</span>, real-time speech transcription pipelines,
-                        and advanced face recognition solutions.
-                    </p>
-                    <p>
-                        As an <span class="highlight">Open Source contributor</span> and MLOps enthusiast, I'm always exploring
-                        new technologies and sharing knowledge with the community.
-                    </p>
-                    <div class="stat-row">
-                        <div class="stat"><strong>Judge-Before-Gen</strong><span>Faithfulness-Gated Answers</span></div>
-                        <div class="stat"><strong>Vector × Graph</strong><span>Memgraph · FalkorDB Fusion</span></div>
-                        <div class="stat"><strong>Zero-Drift Tools</strong><span>Deterministic Agent Arithmetic</span></div>
-                    </div>
-                </div>
-            <div class="lab-stage" aria-hidden="true"><canvas id="lab-canvas"></canvas><div class="lab-fallback"></div><div class="stage-progress"><span></span></div></div>
-</div>
-        </div></section>
+const T = { bg:'#000000', ink:'#F5F5F5', idle:'#1f1f1f', wire:'#6A6A6A', shadow:'#000000', sh:.2, tube:'#8feaf0', sky:'#d0d0d0', gnd:'#101010', pal:['#f26d61','#f39842','#eebe45','#83be88','#60aacf','#a783d1'] };
+const PALETTE = T.pal, C = { charcoal: T.ink };
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-        <section class="section" id="projects" data-section>
-            <div class="section-head reveal-head">
-                <span class="section-num">03</span>
-                <div>
-                    <h2 class="section-title">Featured Projects</h2>
-                    <p class="section-sub">Hardest builds from my GitHub — agentic AI, GraphRAG, voice, and production systems</p>
-                    <div class="section-bar"><div class="section-bar__fill"></div></div>
-                </div>
-            </div>
-            <div class="projects-list">
-                <article class="project-row" data-delay="0">
-                    <span class="project-index">01</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/Intel-Doc" target="_blank" rel="noopener">Intel-Doc</a></h3>
-                        <p>Agentic GraphRAG for enterprise document intelligence — LangGraph loops, hybrid vector + graph retrieval (Memgraph), judge-first grounding with &lt;5% hallucination target.</p>
-                        <div class="tags">
-                            <span class="tag">LangGraph</span><span class="tag">LlamaIndex</span>
-                            <span class="tag">Memgraph</span><span class="tag">FastAPI</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/Intel-Doc" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-                <article class="project-row" data-delay="80">
-                    <span class="project-index">02</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/Clinical-intake-agent" target="_blank" rel="noopener">Clinical Intake Agent</a></h3>
-                        <p>Dual-mode healthcare intake — text chat and real-time voice via LiveKit, Whisper STT, OpenAI TTS, structured slot filling and red-flag detection.</p>
-                        <div class="tags">
-                            <span class="tag">LiveKit</span><span class="tag">Whisper</span>
-                            <span class="tag">FastAPI</span><span class="tag">Azure OpenAI</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/Clinical-intake-agent" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-                <article class="project-row" data-delay="160">
-                    <span class="project-index">03</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/GraphRAG" target="_blank" rel="noopener">GraphRAG (Lease AI)</a></h3>
-                        <p>Multi-document legal analysis — FalkorDB + ChromaDB hybrid search, structured lease extraction, Q&A with page-level source citations.</p>
-                        <div class="tags">
-                            <span class="tag">Google ADK</span><span class="tag">FalkorDB</span>
-                            <span class="tag">ChromaDB</span><span class="tag">Docker</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/GraphRAG" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-                <article class="project-row" data-delay="240">
-                    <span class="project-index">04</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/VoiceRAG" target="_blank" rel="noopener">VoiceRAG</a></h3>
-                        <p>Voice-driven RAG pipeline — spoken queries over document collections with streaming retrieval and generative answers.</p>
-                        <div class="tags">
-                            <span class="tag">RAG</span><span class="tag">Speech</span>
-                            <span class="tag">Python</span><span class="tag">LLM</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/VoiceRAG" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-                <article class="project-row" data-delay="320">
-                    <span class="project-index">05</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/Mortgage_Advisor_ADK" target="_blank" rel="noopener">Ramy — Mortgage Advisor ADK</a></h3>
-                        <p>UAE mortgage advisor agent — Google ADK, deterministic financial tools (EMI, DBR, buy-vs-rent), Groq streaming, zero hallucination on numbers.</p>
-                        <div class="tags">
-                            <span class="tag">Google ADK</span><span class="tag">Groq</span>
-                            <span class="tag">SSE</span><span class="tag">Cloud Run</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/Mortgage_Advisor_ADK" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-                <article class="project-row" data-delay="400">
-                    <span class="project-index">06</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/Financial_Deep_Research" target="_blank" rel="noopener">Financial Deep Research</a></h3>
-                        <p>Autonomous financial research agent — multi-step web retrieval, synthesis, and structured reporting for market and investment analysis.</p>
-                        <div class="tags">
-                            <span class="tag">Agents</span><span class="tag">Research</span>
-                            <span class="tag">Finance</span><span class="tag">Python</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/Financial_Deep_Research" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-                <article class="project-row" data-delay="480">
-                    <span class="project-index">07</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/Remote-Photoplethysmography" target="_blank" rel="noopener">Remote Photoplethysmography</a></h3>
-                        <p>Camera-based vital sign estimation — extracts heart rate from facial video using computer vision and temporal signal processing.</p>
-                        <div class="tags">
-                            <span class="tag">OpenCV</span><span class="tag">Signal Processing</span>
-                            <span class="tag">PyTorch</span><span class="tag">CV</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/Remote-Photoplethysmography" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-                <article class="project-row" data-delay="560">
-                    <span class="project-index">08</span>
-                    <div>
-                        <h3><a href="https://github.com/Aadik1ng/Context-Aware-Retrieval-Engine" target="_blank" rel="noopener">Context-Aware Retrieval Engine</a></h3>
-                        <p>Advanced retrieval system with context-aware ranking — hybrid search, query rewriting, and relevance scoring for domain-specific Q&A.</p>
-                        <div class="tags">
-                            <span class="tag">RAG</span><span class="tag">Embeddings</span>
-                            <span class="tag">Vector DB</span><span class="tag">FastAPI</span>
-                        </div>
-                        <a class="project-link" href="https://github.com/Aadik1ng/Context-Aware-Retrieval-Engine" target="_blank" rel="noopener">GitHub →</a>
-                    </div>
-                </article>
-            </div>
-        </section>
+// Canvas text needs the faces loaded first.
+await Promise.race([Promise.all(['700 80px "DM Sans"', '500 40px "DM Mono"'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]);
 
-        <section class="section" id="contact" data-section>
-            <div class="section-head reveal-head">
-                <span class="section-num">04</span>
-                <div>
-                    <h2 class="section-title">Get In Touch</h2>
-                    <p class="section-sub">Let's collaborate on your next AI/ML project</p>
-                    <div class="section-bar"><div class="section-bar__fill"></div></div>
-                </div>
-            </div>
-            <div class="contact-grid">
-                <a class="contact-cell" href="https://www.linkedin.com/in/aaditya-a-b95254214" target="_blank" rel="noopener">
-                    <strong>LinkedIn</strong>
-                    <span>aadik1ng</span>
-                </a>
-                <a class="contact-cell" href="https://github.com/aadik1ng" target="_blank" rel="noopener">
-                    <strong>GitHub</strong>
-                    <span>aadik1ng</span>
-                </a>
-                <a class="contact-cell" href="https://www.leetcode.com/aadik1ng" target="_blank" rel="noopener">
-                    <strong>LeetCode</strong>
-                    <span>aadik1ng</span>
-                </a>
-                <a class="contact-cell" href="mailto:aadityaaryan639@gmail.com">
-                    <strong>Email</strong>
-                    <span>aadityaaryan639@gmail.com</span>
-                </a>
-            </div>
-        </section>
-    </main>
-  <footer class="footer">
-        <p>&copy; 2026 Aaditya Aaryan — Building the future with AI</p>
-        <div class="footer-links">
-            <a href="https://github.com/aadik1ng" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://www.linkedin.com/in/aaditya-a-b95254214" target="_blank" rel="noopener">LinkedIn</a>
-            <a href="mailto:aadityaaryan639@gmail.com">Email</a>
-        </div>
-    </footer>
-  <button class="motion-toggle" type="button" aria-pressed="false" title="Pause animations and scroll transitions"><span aria-hidden="true">Ⅱ</span> <span class="motion-label">Pause motion</span></button>
-  <script type="module" src="./main.js?v=11"></script>
+const section = document.getElementById('world');
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); scrollTo({ top: section.offsetTop + (section.offsetHeight - innerHeight) * +a.dataset.go, behavior: 'smooth' });
+}));
+
+const PAPER = T.bg;
+const w = world({ canvas: document.getElementById('c'), bg: PAPER, fov: wide ? 16 : 30, bloom: [0, 0, 1] });
+const { scene, camera, renderer } = w;
+renderer.toneMapping = THREE.NoToneMapping;                 // paper stays paper
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+scene.add(new THREE.HemisphereLight(T.sky, T.gnd, 1.7));
+const key = new THREE.DirectionalLight('#fff3e2', 2.1);
+key.position.set(-8, 12, 16); key.castShadow = true; key.shadow.mapSize.set(2048, 1024); key.shadow.bias = -.0006;
+Object.assign(key.shadow.camera, { left: -32, right: 32, top: 11, bottom: -11, near: 1, far: 60 }); key.shadow.camera.updateProjectionMatrix();
+scene.add(key, key.target);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 80), new THREE.ShadowMaterial({ color: T.shadow, opacity: T.sh }));
+ground.position.z = -.95; ground.receiveShadow = true; scene.add(ground);
+
+// ── Layout: one transformer block along x ────────────────────────────────
+const LANE = [2.25, 1.35, .45, -.45, -1.35, -2.25], GY = [3.2, 0, -3.2];
+const GATE_IN = -12, GATE_OUT = 11.4, HEAD_X = -7.6, FFN_X = -1.5, COL = 1.3;
+const pal = PALETTE.map(h => new THREE.Color(h));
+const IDLE = new THREE.Color(T.idle), col = new THREE.Color();
+const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), P = new THREE.Vector3();
+const cube = new RoundedBoxGeometry(1, 1, 1, 2, .12);
+const mat = new THREE.MeshStandardMaterial({ roughness: .58, metalness: 0 });
+const inst = n => { const m = new THREE.InstancedMesh(cube, mat, n); m.castShadow = true; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.setColorAt(0, IDLE); scene.add(m); return m; };
+const put = (m, i, x, y, z, sx, sy = sx, sz = sx) => { M.compose(P.set(x, y, z), Q, S.set(sx, sy, sz)); m.setMatrixAt(i, M); };
+const done = (...ms) => ms.forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+const curve = pts => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal');
+
+// Lines that draw themselves in: reveal(pr) sets how much is drawn.
+const lines = [];
+function line(c, color, opacity, from, to) {
+  const g = new THREE.BufferGeometry().setFromPoints(c.getPoints(80));
+  const m = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity, depthWrite: false }));
+  scene.add(m); lines.push({ m, g, from, to }); return m;
+}
+
+// ── Letter tokens ────────────────────────────────────────────────────────
+function letterMats(ch, hex) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  g.fillStyle = hex; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = C.charcoal; g.font = '700 168px "DM Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 128, 142);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  const side = new THREE.MeshStandardMaterial({ color: hex, roughness: .58 }), face = new THREE.MeshStandardMaterial({ map: tx, roughness: .58 });
+  return [side, side, side, side, face, side];
+}
+const letterBox = new THREE.BoxGeometry(1, 1, 1);           // plain box keeps the face UVs exact for the glyph
+function word(text, x0) {
+  const out = []; let k = 0;
+  [...text].forEach((ch, idx) => {
+    if (ch === ' ') return;
+    const lane = k % 6, m = new THREE.Mesh(letterBox, letterMats(ch, PALETTE[lane]));
+    m.castShadow = true; m.userData = { k, lane, slot: Math.floor(k / 6), rx: x0 + idx * .92 };
+    scene.add(m); out.push(m); k++;
+  });
+  return out;
+}
+const name = word('AADITYA AARYAN', -22.6);
+const hello = word("LET'S BUILD", 13.4);
+
+// ── Input and output lanes, gates ─────────────────────────────────────────
+LANE.forEach((y, l) => {
+  line(curve([[-26, y, 0], [-19, y, 0], [GATE_IN, y, 0]]), PALETTE[l], .38, .03, .11);
+  const g = Math.floor(l / 2);
+  line(curve([[GATE_IN, y, 0], [-11, y, .05], [-10.6, GY[g] + (l % 2 ? -.4 : .4), .05], [HEAD_X - 1.5, GY[g] + (l % 2 ? -.45 : .45), 0]]), T.wire, .36, .13, .21);
+  line(curve([[FFN_X + 7 * COL + .7, GY[g] + (l % 2 ? -.3 : .3), 0], [9.6, GY[g] + (l % 2 ? -.3 : .3), .05], [10.6, y, .05], [GATE_OUT, y, 0]]), PALETTE[l], .42, .62, .74);
+  line(curve([[GATE_OUT, y, 0], [18, y, 0], [27, y, 0]]), PALETTE[l], .38, .72, .84);
+});
+GY.forEach((gy, g) => [-.3, .3].forEach(d => line(curve([[HEAD_X + 1.4, gy + d, 0], [-4.5, gy + d, .05], [FFN_X - .7, gy + d, 0]]), PALETTE[g * 2 + (d > 0 ? 0 : 1)], .42, .3 + g * .02, .4 + g * .02)));
+
+const gateMat = new THREE.LineBasicMaterial({ color: C.charcoal, transparent: true, opacity: 0 });
+for (const x of [GATE_IN, GATE_OUT]) {
+  const pts = [[x - .15, -2.7], [x + .15, -2.7], [x + .15, 2.7], [x - .15, 2.7], [x - .15, -2.7]].map(([a, b]) => new THREE.Vector3(a, b, .2));
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gateMat));
+  LANE.forEach(y => scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x - .15, y, .2), new THREE.Vector3(x + .15, y, .2)]), gateMat)));
+}
+
+// Token trains that keep flowing in the lanes once the pass is running.
+const TRAIN = 7, inTrain = inst(6 * TRAIN), outTrain = inst(6 * TRAIN);
+
+// ── Attention: three 5×5 heads, plus exchange arcs between them ──────────
+const heads = inst(75);
+const arcs = [[0, 1], [1, 2], [0, 2]].map(([a, b], i) => {
+  const x = HEAD_X + 1.6 + i * .5, c = curve([[x, GY[a] - .6, 0], [x + .9 + i * .6, (GY[a] + GY[b]) / 2, 1.6 + i * .5], [x, GY[b] + .6, 0]]);
+  const m = new THREE.Line(new THREE.BufferGeometry().setFromPoints(c.getPoints(60)), new THREE.LineBasicMaterial({ color: C.charcoal, transparent: true, opacity: 0 }));
+  scene.add(m); return { c, m };
+});
+const pulses = new THREE.InstancedMesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshBasicMaterial(), 6 + 9);
+pulses.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pulses.setColorAt(0, IDLE); scene.add(pulses);
+
+// ── Feed-forward grid: 8 columns, one per project ────────────────────────
+const ffn = inst(3 * 4 * 8);
+const labels = [...Array(8)].map((_, c) => {
+  const s = sprite(textTexture(String(c + 1).padStart(2, '0'), { w: 256, h: 128, size: 76, weight: 700, color: C.charcoal }), .9, .45);
+  s.position.set(FFN_X + c * COL, GY[0] + 1.45, .4); s.material.opacity = 0; scene.add(s); return s;
+});
+let hover = -1;
+document.querySelectorAll('li[data-col]').forEach(li => {
+  li.addEventListener('pointerenter', () => hover = +li.dataset.col);
+  li.addEventListener('pointerleave', () => hover = -1);
+  li.addEventListener('focusin', () => hover = +li.dataset.col);
+  li.addEventListener('focusout', () => hover = -1);
+});
+
+// ── Residual bypass: one tube per head group, around attention and the grid ─
+const resMat = new THREE.MeshStandardMaterial({ color: T.tube, roughness: .4 });
+const residuals = GY.map((gy, g) => {
+  const up = g === 2 ? -1 : 1, top = gy + up * 1.55;
+  const c = curve([[HEAD_X - 2.6, gy + up * .7, -.45], [HEAD_X - 2.4, top, -.45], [HEAD_X, top, -.45], [FFN_X + 7 * COL, top, -.45], [FFN_X + 7 * COL + 1.4, top, -.45], [FFN_X + 7 * COL + 1.6, gy + up * .7, -.45]]);
+  const g2 = new THREE.TubeGeometry(c, 160, .07, 10, false), m = new THREE.Mesh(g2, resMat);
+  m.castShadow = true; scene.add(m); return { c, g: g2, n: g2.index.count };
+});
+
+// ── Camera: long lens, isometric angle, dollies along the block ──────────
+const DIR = new THREE.Vector3(.3, .26, .92).normalize(), SHIFT = wide ? 4.3 : 0, LY = wide ? 0 : -2.2;
+const cam = rig([[0, -16.6, 54], [.2, -6.4, 44], [.3, -6.2, 44], [.4, 3.9, 48], [.6, 4.2, 47], [.82, 17, 50], [1, 18.4, 50]].map(([at, x, d]) => {
+  const look = new THREE.Vector3(x - SHIFT, LY, 0);
+  return { at, look: look.toArray(), pos: look.clone().addScaledVector(DIR, wide ? d : d * (at === 0 || at >= .82 ? 1.12 : .78)).toArray() };
+}));
+
+const wrap = x => ((x % 1) + 1) % 1;
+play(section, w, (pr, t, p) => {
+  cam(pr, camera, p);
+
+  for (const L of lines) { const r = span(pr, L.from, L.to); L.m.visible = r > 0; L.g.setDrawRange(0, Math.ceil(81 * r)); }
+  gateMat.opacity = .38 * Math.max(span(pr, .08, .14) * (1 - span(pr, .3, .4)), span(pr, .7, .78));
+
+  // Name: a readable row, then each letter drops into its lane and is consumed at the gate.
+  const a = span(pr, .03, .1), b = span(pr, .1, .18), gone = span(pr, .13, .185);
+  for (const m of name) {
+    const { k, lane, slot, rx } = m.userData, lx = -15.6 + slot * 1.2 + (lane % 2) * .4;
+    const x = rx + (lx - rx) * a + (GATE_IN - .2 - lx) * ease(clamp01(b * 1.3 - slot * .15));
+    m.position.set(x, .3 + (LANE[lane] - .3) * a + Math.sin(t * 1.3 + k * .7) * .05 * (1 - a), .1 + Math.sin(t + k) * .04);
+    m.rotation.set(-a * (1 - b) * .25, Math.sin(t * .6 + k) * .08 * (1 - a), 0);
+    m.scale.setScalar(.8 * (1 - gone) + .001); m.visible = gone < 1;
+  }
+
+  // Trains: input lanes run once the pass starts; output lanes clear while the reply assembles.
+  const raw = clamp01((pr - .82) / .16), inOn = span(pr, .1, .18), outOn = span(pr, .74, .84) * (1 - ease(raw) * .85);
+  for (let l = 0; l < 6; l++) for (let j = 0; j < TRAIN; j++) {
+    const i = l * TRAIN + j, u = wrap(t * .07 + j / TRAIN + l * .06), fade = Math.min(1, u * 6, (1 - u) * 6);
+    put(inTrain, i, -26 + u * (GATE_IN + 26), LANE[l], 0, .3 * inOn * fade + .001); inTrain.setColorAt(i, pal[l]);
+    put(outTrain, i, GATE_OUT + u * (27 - GATE_OUT), LANE[l], 0, .3 * outOn * fade + .001); outTrain.setColorAt(i, pal[l]);
+  }
+
+  // Heads appear in a wave, then light up by attention weight while a query row sweeps.
+  const lit = span(pr, .19, .27) * (1 - .55 * span(pr, .4, .5));
+  for (let g = 0; g < 3; g++) {
+    const A = clamp01((pr - .14 - g * .015) / .08), q = wrap((t * .35 + g * .3) / 1) * 5;
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+      const i = g * 25 + r * 5 + c, ap = ease(clamp01((A - (r + c) / 8 * .5) / .5));
+      const wgt = g === 0 ? Math.exp(-((c - r) ** 2) / 1.2) : g === 1 ? Math.exp(-((c - r + 1) ** 2) / .8) : (c === 0 ? 1 : .22);
+      const s = wgt * Math.max(.3, 1 - Math.abs(r - q)) * lit;
+      put(heads, i, HEAD_X + (c - 2) * .55, GY[g] + (2 - r) * .55, s * .55, .46 * ap + .001);
+      heads.setColorAt(i, col.copy(IDLE).lerp(pal[g * 2 + (r > 2 ? 1 : 0)], Math.min(1, s * 1.3)));
+    }
+  }
+  arcs.forEach(({ m }) => m.material.opacity = .32 * lit);
+
+  // Grid expands from its centre; the chapter's four columns lift and take colour.
+  const G = clamp01((pr - .27) / .11), chA = span(pr, .37, .43) * (1 - span(pr, .57, .62)), chB = span(pr, .57, .62) * (1 - span(pr, .79, .84));
+  for (let c = 0; c < 8; c++) {
+    let act = c < 4 ? chA : chB;
+    if (hover >= 0) act = c === hover ? 1 : act * .3;
+    labels[c].material.opacity = act;
+    for (let g = 0; g < 3; g++) for (let r = 0; r < 4; r++) {
+      const i = (g * 4 + r) * 8 + c, ap = ease(clamp01((G - Math.abs(c - 3.5) / 3.5 * .45 - r * .03) / .5));
+      const lift = act * (.5 + .25 * Math.sin(t * 2 + r * .8 + g * 1.3));
+      put(ffn, i, FFN_X + c * COL, GY[g] + (1.5 - r) * .48, lift, 1.05 * ap + .001, .36 * ap + .001, .36 * ap + .001);
+      ffn.setColorAt(i, col.copy(IDLE).lerp(pal[c % 6], act));
+    }
+  }
+
+  // Residual tubes draw in, then carry pulses; pulses also ride the head arcs.
+  const rv = span(pr, .62, .8);
+  residuals.forEach(R => R.g.setDrawRange(0, Math.floor(R.n * rv / 60) * 60));
+  for (let i = 0; i < 15; i++) {
+    let v = P.set(0, 0, 0), s = 0;
+    if (i < 6) { const A = arcs[i % 3]; A.c.getPointAt(wrap(t * .3 + i * .37), v); s = lit; pulses.setColorAt(i, pal[(i * 2) % 6]); }
+    else { const R = residuals[(i - 6) % 3]; R.c.getPointAt(wrap(t * .12 + (i - 6) * .11), v); v.z += .02; s = rv >= 1 ? 1 : 0; pulses.setColorAt(i, col.set(T.tube)); }
+    M.compose(v, Q, S.setScalar(s + .001)); pulses.setMatrixAt(i, M);
+  }
+
+  // The reply assembles out of the output lanes, letter by letter.
+  for (const m of hello) {
+    const { k, lane, rx } = m.userData, aa = ease(clamp01((raw - k * .045) / .55));
+    m.position.set(GATE_OUT + .8 + (rx - GATE_OUT - .8) * aa, LANE[lane] + (.3 - LANE[lane]) * aa + Math.sin(t * 1.3 + k * .7) * .05 * aa, .1);
+    m.rotation.set(0, (1 - aa) * .6, 0);
+    m.scale.setScalar(.8 * Math.min(1, aa * 3) + .001); m.visible = aa > 0;
+  }
+
+  done(inTrain, outTrain, heads, ffn, pulses);
+});
+</script>
 </body>
 </html>

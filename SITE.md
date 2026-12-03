@@ -4,15 +4,13 @@ The live site at https://aadik1ng.github.io/ is published from the root of the m
 
 ## Active files
 
-- `index.html`: portfolio content and page structure.
-- `styles.css`: responsive styling and transparent Contact layout.
-- `main.js`: scrolling, navigation, accessibility, and animation coordination.
-- `choreography.js`: the Three.js transformer-network background.
-- `my_image.png`: original portrait.
-- `assets/vendor/`: Anime.js 4.2.2 and Three.js 0.180.0 browser modules with their MIT licenses. Three.js requires both the module and core files.
+- `index.html`: the whole portfolio as one scroll-driven 3D scene (content, styles and scene code).
+- `world.js`: the small Three.js scroll kit the page uses (renderer, camera path, scroll conductor).
+- `assets/vendor/three-0.180.0/`: Three.js 0.180.0 and the few add-ons the kit imports, with its MIT license.
+- `my_image.png` and `three.min.js`: used only by the older `portfolio.html`.
 
-The libraries are served from this repository; Google Fonts is optional and has system fallbacks. The site uses no API keys or backend. The `.nojekyll` file ensures GitHub Pages serves these static assets directly.
+The libraries are served from this repository; Google Fonts (Fraunces, DM Sans, DM Mono) is optional and has system fallbacks. The site uses no API keys or backend. The `.nojekyll` file ensures GitHub Pages serves these static assets directly.
 
 For local preview, run `python3 -m http.server 4173` from the repository root and open http://localhost:4173/.
 
-Edit the active files above and push to main to publish future changes. Increment the relevant CSS/JavaScript query version in `index.html` (and the choreography import in `main.js` when applicable) after asset changes to avoid stale browser caches. Existing profile assets, workflows, and alternate pages are retained separately.
+Edit the active files above and push to main to publish. After changing `world.js`, bump its `?v=` query in `index.html` to avoid stale browser caches. `gmail-mcp/`, `daily-larper-uploader/`, the profile assets and workflows are separate and unaffected.
